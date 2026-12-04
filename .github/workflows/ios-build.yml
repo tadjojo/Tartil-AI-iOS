@@ -7,6 +7,8 @@ jobs:
   ios-build:
     name: Build Tartil AI for iOS
     runs-on: ubuntu-latest
+    env:
+      EAS_PROJECT_ID: 4a5a9396-86c1-474d-9fd1-96e99d0fdada
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,16 +25,13 @@ jobs:
       - name: Validate Expo project
         run: npx expo-doctor
 
-      - name: Check EAS credentials
+      - name: Check Expo token
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
         run: |
           test -n "$EXPO_TOKEN" || (echo "Missing GitHub Actions secret EXPO_TOKEN" && exit 1)
-          test -n "$EAS_PROJECT_ID" || (echo "Missing GitHub Actions secret EAS_PROJECT_ID" && exit 1)
 
       - name: Build iOS app with EAS
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
         run: npx eas-cli build --platform ios --profile preview --non-interactive
